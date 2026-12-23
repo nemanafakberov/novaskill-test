@@ -2,8 +2,8 @@
 // Свойства скрипта: BOT_TOKEN (токен от @BotFather), WEBAPP_URL (адрес веб-приложения, .../exec).
 
 const SHEET_NAME = 'Задача 2';
-// Любой адрес, кроме начинающегося с = + - @: такое таблица приняла бы за формулу.
-const EMAIL = /^(?![=+\-@])[^\s@<>()\[\],;:\x22]+@[^\s@<>()\[\],;:\x22]+\.[^\s@.\d]{2,}$/;
+// Находит адреса внутри текста. Адрес начинается с буквы, цифры или _, поэтому таблица не примет его за формулу.
+const EMAIL = /(?<![\p{L}\p{N}_.@+=\-!#$%&\/?^{|}~])[\p{L}\p{N}_][\p{L}\p{N}_!#$%&'*+=^`{|}~-]*(?:\.[\p{L}\p{N}_!#$%&'*+=^`{|}~-]+)*@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+(?:xn--[a-z0-9-]*[a-z0-9]|\p{L}{2,})(?![\p{L}\p{N}@_-])/giu;
 
 /** Запустить вручную один раз после развёртывания. */
 function setup() {
@@ -23,42 +23,71 @@ function setup() {
   }));
 }
 
-/** Запустить вручную, если бот молчит: покажет последнюю ошибку Telegram. */
+/** Запустить вручную, если бот молчит: покажет адрес вебхука (без ключа) и последнюю ошибку Telegram. */
 function check() {
   const info = JSON.parse(api_('getWebhookInfo', {})).result;
-  Logger.log('В очереди: ' + info.pending_update_count + ', ошибка: ' + (info.last_error_message || 'нет'));
+  const error = info.last_error_message
+    ? info.last_error_message + ' (' + new Date(info.last_error_date * 1000).toLocaleString('ru-RU') + ')'
+    : 'нет';
+  Logger.log('Вебхук: ' + (info.url ? info.url.split('?')[0] : 'не установлен, запустите setup()'));
+  Logger.log('В очереди: ' + info.pending_update_count + ', последняя ошибка: ' + error);
 }
 
 function doPost(e) {
   // HtmlService, а не ContentService: тот отвечает редиректом, и Telegram шлёт сообщение повторно.
   const ok = HtmlService.createHtmlOutput('ok');
-  if (e.parameter.key !== PropertiesService.getScriptProperties().getProperty('KEY')) return ok;
+  if (!e || !e.postData || e.parameter.key !== PropertiesService.getScriptProperties().getProperty('KEY')) return ok;
 
-  const update = JSON.parse(e.postData.contents);
-  const message = update.message;
+  let update;
+  try {
+    update = JSON.parse(e.postData.contents);
+  } catch (err) {
+    console.error(err);
+    return ok;
+  }
+  const message = update && update.message;
   if (!message || !message.chat) return ok;
 
-  const text = (message.text || '').trim();
+  const emails = [...new Set((message.text || '').match(EMAIL) || [])];
   let reply = 'Пришлите email одним сообщением, например name@example.com';
 
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
   try {
-    const cache = CacheService.getScriptCache();
-    if (cache.get('u' + update.update_id)) return ok;
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const cache = CacheService.getScriptCache();
+      if (cache.get('u' + update.update_id)) return ok;
 
-    if (EMAIL.test(text)) {
-      getSheet_().appendRow([new Date(), text]);
-      SpreadsheetApp.flush();
-      reply = 'Готово, записал ' + text + ' в таблицу.';
+      if (emails.length) {
+        const sheet = getSheet_();
+        emails.forEach(email => sheet.appendRow([new Date(), email]));
+        SpreadsheetApp.flush();
+        reply = 'Готово, записал ' + emails.join(', ') + ' в таблицу.';
+      }
+      cache.put('u' + update.update_id, '1', 21600);
+    } finally {
+      lock.releaseLock();
     }
-    cache.put('u' + update.update_id, '1', 21600);
-  } finally {
-    lock.releaseLock();
+  } catch (err) {
+    console.error(err);
+    reply = 'Не получилось записать. Пришлите email ещё раз через минуту.';
   }
 
-  api_('sendMessage', { chat_id: message.chat.id, text: reply });
+  send_(message.chat.id, reply);
   return ok;
+}
+
+/** Ответ пользователю: при сбое одна повторная попытка. Запись в таблицу от неё не зависит. */
+function send_(chatId, text) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      api_('sendMessage', { chat_id: chatId, text: text });
+      return;
+    } catch (err) {
+      console.error(err);
+      if (attempt === 1) Utilities.sleep(1000);
+    }
+  }
 }
 
 function getSheet_() {

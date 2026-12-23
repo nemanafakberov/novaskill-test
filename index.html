@@ -54,6 +54,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #7c7d
 .callout.warn{--tone:var(--warning)}
 label{display:block;margin-top:18px;font-weight:600;font-size:13px}
 input[type=range]{width:100%;accent-color:var(--a2);margin:6px 0 10px;height:32px}
+.mark{position:relative;margin:-8px 0 14px;padding-left:calc(8px + (100% - 16px)*.19375 + 8px);font-size:12px;line-height:1.4;color:var(--mute)}
+.mark::before{content:"";position:absolute;left:calc(8px + (100% - 16px)*.19375 - 1px);top:-6px;width:2px;height:20px;border-radius:1px;background:var(--mute)}
 .status{--tone:var(--success);display:inline-flex;align-items:center;gap:8px;min-height:26px;padding:3px 10px;border-radius:7px;font-size:12px;font-weight:500;background:color-mix(in oklab,var(--tone) 12%,transparent)}
 .status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--tone);box-shadow:0 0 6px var(--tone);flex:none}
 ol{padding-left:22px;margin-top:10px;display:grid;gap:10px}
@@ -81,7 +83,7 @@ nav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stro
 .topbar b{color:var(--ink);font-weight:600}
 main{padding:20px 28px 48px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -94,12 +96,12 @@ main{padding:20px 28px 48px}
   <canvas id="aurora" aria-hidden="true"></canvas>
   <div class="tag">NovaSkill · июнь–август 2026 · решение для коммерческого директора</div>
   <h1>Да, переходить на свой отдел продаж — поэтапно за 12 недель</h1>
-  <p>Подрядчик не успевает отвечать, хотя людей в смене больше расчётного. Нужна своя команда с упором на вечер: 10 менеджеров в базе, 12 с резервом.</p>
+  <p>Подрядчик не успевает отвечать, хотя людей в смене больше расчётного. Своя команда даёт контроль над сменами и скоростью ответа, особенно вечером. Перед стартом нужно сравнить расходы: стоимости в данных нет.</p>
   <div class="grid">
     <div class="kpi"><b>8 ч 40 мин</b><span>медиана первого касания</span></div>
-    <div class="kpi"><b>6 %</b><span>получают ответ за 15 минут</span></div>
-    <div class="kpi"><b>64 %</b><span>контактов приходят с 18:30 до 22:30</span></div>
-    <div class="kpi"><b>×1,9</b><span>рост тёплых контактов за два месяца</span></div>
+    <div class="kpi"><b>6 %</b><span>получают ответ за 15 минут</span></div>
+    <div class="kpi"><b>64 %</b><span>контактов приходят с 18:30 до 22:30</span></div>
+    <div class="kpi"><b>7 · 10 · 12</b><span>менеджеров: в смене, в базе, с резервом</span></div>
   </div>
   <button class="cta" id="show" aria-expanded="false" aria-controls="rec">Показать рекомендацию</button>
 </div>
@@ -108,18 +110,18 @@ main{padding:20px 28px 48px}
   <div class="tag">Рекомендация</div>
   <h2>Забирать продажи у подрядчика в три этапа</h2>
   <ol>
-    <li><b>Недели 1–4. Вечер.</b> Нанять первых 5 менеджеров на вечерние смены и забрать часть потока 18:30–22:30, остальное ведёт подрядчик. Цель: у своей команды доля ответов за 15 минут выше 50 %.</li>
+    <li><b>Недели 1–4. Вечер.</b> Нанять первых 5 менеджеров на вечерние смены и забрать часть потока 18:30–22:30, остальное ведёт подрядчик. Цель: у своей команды доля ответов за 15 минут выше 50 %.</li>
     <li><b>Недели 5–8. Половина потока и больше.</b> Довести штат до 10. Сравнивать с подрядчиком скорость и долю полной оплаты: сейчас 7 из 100 тёплых и 43 из 100 горячих.</li>
-    <li><b>Недели 9–12. Весь поток.</b> 12 менеджеров. Подрядчика оставить только на двухдневные пики запусков.</li>
+    <li><b>Недели 9–12. Весь поток.</b> 12 менеджеров. Подрядчика оставить только на двухдневные запуски: средний запуск (420 контактов) вместе с ним закрывается, пик 690 — нет, на него нужен отдельный план.</li>
   </ol>
-  <p class="callout warn"><b>Когда остановиться:</b> если после 8-й недели полная оплата у своей команды ниже, чем у подрядчика, поток дальше не переводить.</p>
+  <p class="callout warn"><b>Когда остановиться:</b> если после 8-й недели полная оплата у своей команды ниже, чем у подрядчика, поток дальше не переводить. Оплата считается за 14 дней, поэтому сравнивать нужно обращения первых 6 недель.</p>
   <p class="note">Стоимости подрядчика и найма в данных нет: перед стартом нужно сравнить расходы. Сроки и целевые значения — предложение, а не факт из данных.</p>
 </section>
 
 <section id="dynamics">
-  <h2>Поток вырос почти вдвое</h2>
+  <h2>Поток вырос в 1,9 раза за два месяца</h2>
   <p>В среднем за день. Полоски — новые тёплые контакты. Выберите месяц.</p>
-  <div class="seg" id="period"><button data-m="0">Июнь</button><button data-m="1">Июль</button><button data-m="2">Август</button></div>
+  <div class="seg" id="period" role="group" aria-label="Месяц"><button data-m="0">Июнь</button><button data-m="1">Июль</button><button data-m="2">Август</button></div>
   <div class="grid" aria-live="polite">
     <div class="kpi"><b id="warm"></b><span>новых тёплых контактов</span></div>
     <div class="kpi"><b id="hot"></b><span>горячих заявок</span></div>
@@ -131,11 +133,11 @@ main{padding:20px 28px 48px}
 </section>
 
 <section id="speed">
-  <h2>Дело не в числе людей, а в скорости</h2>
-  <p>В смене подрядчика в среднем 9,2 менеджера из 12, а по расчёту на августовский поток хватает 7.</p>
+  <h2>Людей хватает, а ответы опаздывают</h2>
+  <p>В смене подрядчика в среднем 9,2 менеджера из 12: это около 57 часов активности в день при потребности 48. Но за 15 минут ответ получают только 6 %. Вероятная причина — график смен и управление, а своими сменами компания управляет сама.</p>
   <div class="grid">
-    <div class="kpi"><b>34 %</b><span>получают ответ за 3 рабочих часа</span></div>
-    <div class="kpi"><b>65 %</b><span>сообщений сначала видит только автоматика</span></div>
+    <div class="kpi"><b>34 %</b><span>получают ответ за 3 рабочих часа</span></div>
+    <div class="kpi"><b>65 %</b><span>сообщений сначала получают только автоответ: человек подключается позже или не подключается</span></div>
     <div class="kpi"><b>6,2 ч</b><span>зафиксированной активности на менеджера</span></div>
     <div class="kpi"><b>128 мин</b><span>телефон в день, с гудками</span></div>
     <div class="kpi"><b>96</b><span>попыток звонка на менеджера в день</span></div>
@@ -146,19 +148,20 @@ main{padding:20px 28px 48px}
 <section id="sales">
   <h2>Воронка: где теряются клиенты</h2>
   <p>Из 100 обращений на входе.</p>
-  <div class="seg" id="funnel"><button data-f="0">Тёплые контакты</button><button data-f="1">Горячие заявки</button></div>
+  <div class="seg" id="funnel" role="group" aria-label="Тип обращений"><button data-f="0">Тёплые контакты</button><button data-f="1">Горячие заявки</button></div>
   <div class="bars" id="steps"></div>
   <p class="callout" id="insight" aria-live="polite"></p>
 </section>
 
 <section id="staff">
   <h2>Сколько менеджеров нужно</h2>
-  <p>48 часов полезной работы в день ÷ 7 часов на менеджера = 6,9, то есть 7 человек в смене.</p>
-  <div class="seg" id="scen"><button data-s="month">Обычный день</button><button data-s="420">Запуск: 420 контактов</button><button data-s="690">Пик: 690 контактов</button></div>
+  <p>48 часов полезной работы в день ÷ 7 часов на менеджера = 6,9, то есть минимум 7 человек в смене по дневному объёму августа.</p>
+  <div class="seg" id="scen" role="group" aria-label="Поток контактов"><button data-s="176">Август: 176 контактов</button><button data-s="420">Запуск: 420 контактов</button><button data-s="690">Пик: 690 контактов</button></div>
   <label for="n">Менеджеров в смене: <output id="nv"></output></label>
-  <input id="n" type="range" min="4" max="30" value="7">
-  <div aria-live="polite">
-    <span class="status" id="status"></span>
+  <input id="n" type="range" min="3" max="35" value="7" aria-describedby="now">
+  <div class="mark" id="now">9,2 — сейчас у подрядчика</div>
+  <div>
+    <span class="status" id="status" role="status"></span>
     <div class="grid">
       <div class="kpi"><b id="load"></b><span>загрузка смены</span></div>
       <div class="kpi"><b id="per"></b><span>часов работы на человека</span></div>
@@ -167,14 +170,14 @@ main{padding:20px 28px 48px}
     <p class="note" id="basis"></p>
   </div>
   <table>
-    <tr><th>Штат при графике 5/2</th><th>Человек</th></tr>
+    <tr><th>Штат на поток августа, график 5/2</th><th>Человек</th></tr>
     <tr><td>Расчётная потребность в смене<br><small>48 ÷ 7, с округлением вверх</small></td><td>7</td></tr>
     <tr><td>Базовый штат<br><small>7 × 7 дней ÷ 5 = 9,8</small></td><td>10</td></tr>
-    <tr><td>С резервом на отпуска, болезни и пики<br><small>плюс 15 % — допущение; 9,8 × 1,15 = 11,3, вверх до 12</small></td><td>12</td></tr>
+    <tr><td>С резервом на отпуска, болезни и пики<br><small>плюс 15 % — допущение; 9,8 × 1,15 = 11,3, вверх до 12</small></td><td>12</td></tr>
   </table>
   <p class="callout warn"><b>Уточнить в исходных данных:</b> в допущениях сотрудник работает 6 смен в неделю (тогда базовый штат 9), а штат просят считать при графике 5/2. Здесь расчёт по 5/2.</p>
-  <p class="note"><b>Пики:</b> 12 человек рассчитаны на отпуска, болезни и обычный вечерний пик. Двухдневные запуски они не закрывают: на 420 контактов нужно 17 человек в смене, на 690 — 27. На эти дни остаётся подрядчик.</p>
-  <p class="note">Вечером приходит 64 % контактов: это около 31 часа работы за 4 часа, или до 8 человек одновременно. Поэтому смены нужно сдвигать на вечер, а не делить поровну.</p>
+  <p class="note"><b>Вечер:</b> с 18:30 до 22:30 приходит 64 % контактов. Это около 31 часа работы за 4 часа, то есть минимум 8 человек одновременно. Штат 12 даёт в среднем 8,6 человека в день: вечер закрыт, если все на месте и смены сдвинуты на вечер. В дни отпусков и болезней первыми идут горячие заявки, часть тёплых контактов переходит на утро.</p>
+  <p class="note"><b>Запуски:</b> на 420 контактов нужно 17 человек в смене: 8–9 своих и столько же от подрядчика. На 690 нужно 27, и не хватит даже всех 24 (12 своих и 12 у подрядчика). В такой день сначала обрабатывать горячие заявки (до 86), а остальные контакты переносить на следующие дни или заранее привлекать дополнительных людей.</p>
 </section>
 </main>
 </div></div></div>
@@ -192,7 +195,7 @@ const funnels = [
 const stepNames = [['Контакты', 'Начали диалог', 'Оформили заказ или внесли деньги', 'Полностью оплатили за 14 дней'], ['Заявки', 'Начали диалог', 'Оформили заказ или внесли деньги', 'Полностью оплатили за 14 дней']];
 const hoursFor = warm => 48 * warm / 176;
 const num = (x, d = 0) => x.toLocaleString('ru-RU', {maximumFractionDigits: d});
-let month = 2, funnel = 0, scen = 'month';
+let month = 2, funnel = 0, scen = '176';
 
 const press = (box, key, value) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset[key] === String(value)));
 function bars(box, rows) {
@@ -221,7 +224,7 @@ function renderFunnel() {
   $('insight').textContent = funnels[funnel].text;
 }
 function renderStaff() {
-  const warm = scen === 'month' ? months[month].warm : Number(scen);
+  const warm = Number(scen);
   const hours = hoursFor(warm), n = Number($('n').value), load = hours / (n * 7);
   press($('scen'), 's', scen);
   $('nv').textContent = n;
@@ -231,11 +234,11 @@ function renderStaff() {
   const [text, color] = load > 1 ? ['Дефицит', 'var(--error)'] : load >= .8 ? ['Баланс', 'var(--success)'] : ['Резерв', 'var(--warning)'];
   $('status').textContent = text + ' · для этого потока нужно ' + Math.ceil(hours / 7);
   $('status').style.setProperty('--tone', color);
-  $('basis').textContent = 'Поток: ' + warm + ' контактов, ' + num(hours) + ' ч работы. Оценка: часы растут пропорционально контактам от 48 ч при 176. Дефицит — загрузка выше 100 %, баланс — 80–100 %, резерв — ниже 80 %.' + (scen === 'month' ? ' Месяц: ' + months[month].name.toLowerCase() + '.' : '');
+  $('basis').textContent = 'Поток: ' + warm + ' контактов, ' + num(hours) + ' ч работы. Оценка: часы растут пропорционально контактам от 48 ч при 176. Дефицит — загрузка выше 100 %, баланс — 80–100 %, резерв — ниже 80 %.';
 }
 document.addEventListener('click', e => {
   const d = e.target.dataset;
-  if (d.m) { month = Number(d.m); renderPeriod(); renderStaff(); }
+  if (d.m) { month = Number(d.m); renderPeriod(); }
   if (d.f) { funnel = Number(d.f); renderFunnel(); }
   if (d.s) { scen = d.s; renderStaff(); }
 });
